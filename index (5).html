@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZOVOX - TikTok Premium Tool</title>
+    <style>
+        :root { --main: #fe2c55; --bg: #000000; --card: #121212; --cyan: #25f4ee; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; text-align: center; margin: 0; }
+        
+        /* Captcha Section */
+        #captcha-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #000; position: fixed; width: 100%; z-index: 1000; }
+        .captcha-box { background: var(--card); padding: 40px; border-radius: 20px; border: 1px solid #333; box-shadow: 0 0 30px rgba(37, 244, 238, 0.1); }
+        .captcha-word { font-size: 2.5rem; font-weight: 800; color: var(--cyan); letter-spacing: 8px; margin-bottom: 25px; text-transform: uppercase; }
+        
+        /* Main Dashboard */
+        #main-dashboard { display: none; padding-bottom: 50px; }
+        header { padding: 25px; background: #0a0a0a; border-bottom: 1px solid #222; margin-bottom: 30px; }
+        h1 { font-size: 3rem; color: var(--main); margin: 0; letter-spacing: 2px; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        
+        /* URL Input Lock */
+        .url-box { background: var(--card); padding: 25px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #222; }
+        input[type="text"] { width: 85%; padding: 15px; border-radius: 10px; border: 2px solid #333; background: #000; color: #fff; font-size: 1.1rem; outline: none; transition: 0.3s; }
+        input[type="text"]:focus { border-color: var(--main); box-shadow: 0 0 10px rgba(254, 44, 85, 0.2); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: var(--card); padding: 25px; border-radius: 15px; border: 1px solid #222; transition: 0.4s; position: relative; }
+        .card:hover { transform: translateY(-5px); border-color: var(--main); }
+        
+        .badge { background: #222; color: var(--cyan); padding: 5px 12px; border-radius: 5px; font-size: 0.8rem; font-weight: bold; margin-bottom: 15px; display: inline-block; }
+        
+        .btn-use { width: 100%; padding: 14px; border: none; border-radius: 8px; background: var(--main); color: white; font-weight: 800; cursor: pointer; font-size: 1rem; transition: 0.2s; }
+        .btn-use:active { transform: scale(0.98); }
+        .btn-use:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+        .timer { color: #ffa502; font-weight: bold; margin-top: 15px; font-size: 1.1rem; display: none; }
+        .loader { display: none; margin: 20px 0; color: var(--cyan); font-weight: bold; }
+
+        /* YouTube Footer Section */
+        footer { margin-top: 50px; padding: 30px; border-top: 1px solid #222; }
+        .yt-link { text-decoration: none; display: inline-block; transition: 0.3s; }
+        .yt-link:hover { transform: scale(1.1); }
+        .yt-logo { width: 60px; height: auto; display: block; margin: 0 auto 10px; }
+        .yt-text { color: #888; font-size: 0.9rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="captcha-screen">
+    <div class="captcha-box">
+        <h2 style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">HUMAN VERIFICATION</h2>
+        <div id="captcha-word-display" class="captcha-word">MANGO</div>
+        <input type="text" id="captcha-input" placeholder="Enter word here..." style="width:250px; text-align:center; padding:12px; border-radius:8px; border:1px solid #444; background:#111; color:white; margin-bottom:20px; font-size:1.2rem;">
+        <br>
+        <button class="btn-use" onclick="verifyCaptcha()" style="width:200px;">CONTINUE</button>
+    </div>
+</div>
+
+<div id="main-dashboard">
+    <header>
+        <h1>ZOVOX</h1>
+        <p style="color: #888;">Select a service to boost your TikTok profile</p>
+    </header>
+
+    <div class="container">
+        <div class="url-box">
+            <p style="margin-bottom:15px; font-weight:bold; color:var(--cyan);">STEP 1: ENTER YOUR LINK</p>
+            <input type="text" id="videoUrl" placeholder="https://www.tiktok.com/@username/video/...">
+        </div>
+
+        <div id="loading-bar" class="loader">⚙️ CONNECTING TO TIKTOK SERVERS...</div>
+
+        <div class="grid">
+            <div class="card" id="c-f">
+                <span class="badge">FOLLOWERS</span>
+                <button class="btn-use" onclick="startBoost('Followers', 'c-f')">USE SERVICE</button>
+                <div class="timer">Ready in: <span class="sec">300</span>s</div>
+            </div>
+
+            <div class="card" id="c-l">
+                <span class="badge">HEARTS / LIKES</span>
+                <button class="btn-use" onclick="startBoost('Likes', 'c-l')">USE SERVICE</button>
+                <div class="timer">Ready in: <span class="sec">300</span>s</div>
+            </div>
+
+            <div class="card" id="c-c">
+                <span class="badge">COMMENTS</span>
+                <button class="btn-use" onclick="startBoost('Comments', 'c-c')">USE SERVICE</button>
+                <div class="timer">Ready in: <span class="sec">300</span>s</div>
+            </div>
+
+            <div class="card" id="c-cl">
+                <span class="badge">COMMENT LIKES</span>
+                <button class="btn-use" onclick="startBoost('Comment Likes', 'c-cl')">USE SERVICE</button>
+                <div class="timer">Ready in: <span class="sec">300</span>s</div>
+            </div>
+
+            <div class="card" id="c-s">
+                <span class="badge">SHARES</span>
+                <button class="btn-use" onclick="startBoost('Shares', 'c-s')">USE SERVICE</button>
+                <div class="timer">Ready in: <span class="sec">300</span>s</div>
+            </div>
+
+            <div class="card" id="c-fav">
+                <span class="badge">FAVORITES</span>
+                <button class="btn-use" onclick="startBoost('Favorites', 'c-fav')">USE SERVICE</button>
+                <div class="timer">Ready in: <span class="sec">300</span>s</div>
+            </div>
+
+            <div class="card" id="c-live">
+                <span class="badge">LIVE STREAM VIEWS</span>
+                <button class="btn-use" onclick="startBoost('Live Views', 'c-live')">USE SERVICE</button>
+                <div class="timer">Ready in: <span class="sec">300</span>s</div>
+            </div>
+        </div>
+
+        <footer>
+            <a href="https://youtube.com/@zovoxteam?si=9HlEK5EOoBcp7PJs" target="_blank" class="yt-link">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.png" alt="YouTube" class="yt-logo">
+                <div class="yt-text">VISIT ZOVOX ON YOUTUBE</div>
+            </a>
+        </footer>
+    </div>
+</div>
+
+<script>
+    // Captcha Settings
+    const words = ["MANGO", "APPLE", "ORANGE", "BANANA", "CHERRY", "ZOVOX", "ACTIVE"];
+    let currentWord = "";
+
+    function generateCaptcha() {
+        currentWord = words[Math.floor(Math.random() * words.length)];
+        document.getElementById('captcha-word-display').innerText = currentWord;
+    }
+
+    function verifyCaptcha() {
+        const input = document.getElementById('captcha-input').value.toUpperCase();
+        if (input === currentWord) {
+            document.getElementById('captcha-screen').style.display = "none";
+            document.getElementById('main-dashboard').style.display = "block";
+        } else {
+            alert("❌ Incorrect Word! Try again.");
+            generateCaptcha();
+            document.getElementById('captcha-input').value = "";
+        }
+    }
+
+    generateCaptcha(); 
+
+    function startBoost(serviceName, cardId) {
+        const urlValue = document.getElementById('videoUrl').value.trim();
+        
+        if (urlValue === "" || !urlValue.includes("tiktok.com")) {
+            alert("⚠️ Please enter a valid TikTok Link in the box first!");
+            document.getElementById('videoUrl').focus();
+            return;
+        }
+
+        const card = document.getElementById(cardId);
+        const btn = card.querySelector('.btn-use');
+        const timerDiv = card.querySelector('.timer');
+        const secDisplay = card.querySelector('.sec');
+        const loader = document.getElementById('loading-bar');
+
+        btn.disabled = true;
+        loader.style.display = "block";
+        loader.innerText = "⚡ SENDING 500+ " + serviceName.toUpperCase() + "...";
+
+        setTimeout(() => {
+            loader.style.display = "none";
+            alert("✅ Success! 500 " + serviceName + " sent to: " + urlValue);
+            startTimer(300, secDisplay, btn, timerDiv);
+        }, 4000);
+    }
+
+    function startTimer(duration, display, button, timerWrapper) {
+        let timer = duration, min, sec;
+        timerWrapper.style.display = "block";
+        button.style.display = "none";
+
+        const countdown = setInterval(() => {
+            min = parseInt(timer / 60, 10);
+            sec = parseInt(timer % 60, 10);
+            display.textContent = min + ":" + (sec < 10 ? "0" + sec : sec);
+
+            if (--timer < 0) {
+                clearInterval(countdown);
+                button.disabled = false;
+                button.style.display = "block";
+                timerWrapper.style.display = "none";
+            }
+        }, 1000);
+    }
+</script>
+
+</body>
+</html>
